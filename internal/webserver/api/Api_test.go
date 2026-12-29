@@ -2053,3 +2053,32 @@ func TestChunkCompleteSanitisationUnit(t *testing.T) {
 	test.IsEqualBool(t, strings.Contains(p.FileHeader.Filename, "\r"), false)
 	test.IsEqualBool(t, strings.Contains(p.FileHeader.Filename, "\n"), false)
 }
+
+func TestCreateAndOutputPresignedUrl(t *testing.T) {
+	t.Cleanup(configuration.Load)
+
+	// Default: falls back to ServerUrl when GOKAPI_ADMIN_URL is unset.
+	t.Setenv("GOKAPI_ADMIN_URL", "")
+	configuration.Load()
+	w := httptest.NewRecorder()
+	createAndOutputPresignedUrl([]string{idFileUser}, w, "")
+	var resp struct {
+		Result      string `json:"Result"`
+		DownloadUrl string `json:"downloadUrl"`
+	}
+	test.IsNil(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	test.IsEqualString(t, resp.Result, "OK")
+	defaultPrefix := configuration.Get().ServerUrl + "downloadPresigned?key="
+	test.IsEqualBool(t, strings.HasPrefix(resp.DownloadUrl, defaultPrefix), true)
+
+	// Override: uses GOKAPI_ADMIN_URL (with normalized trailing slash) when set.
+	t.Setenv("GOKAPI_ADMIN_URL", "https://admin.example.com")
+	configuration.Load()
+	w = httptest.NewRecorder()
+	createAndOutputPresignedUrl([]string{idFileUser}, w, "")
+	resp.Result = ""
+	resp.DownloadUrl = ""
+	test.IsNil(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	test.IsEqualString(t, resp.Result, "OK")
+	test.IsEqualBool(t, strings.HasPrefix(resp.DownloadUrl, "https://admin.example.com/downloadPresigned?key="), true)
+}

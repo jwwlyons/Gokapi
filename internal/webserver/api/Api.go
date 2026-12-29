@@ -751,10 +751,14 @@ func createAndOutputPresignedUrl(ids []string, w http.ResponseWriter, filename s
 		Filename: filename,
 	}
 	presign.Save(presignUrl)
+	baseUrl := configuration.GetEnvironment().AdminUrl
+	if baseUrl == "" {
+		baseUrl = configuration.Get().ServerUrl
+	}
 	response := struct {
 		Result      string `json:"Result"`
 		DownloadUrl string `json:"downloadUrl"`
-	}{"OK", configuration.Get().ServerUrl + "downloadPresigned?key=" + presignUrl.Id}
+	}{"OK", baseUrl + "downloadPresigned?key=" + presignUrl.Id}
 	result, err := json.Marshal(response)
 	helper.Check(err)
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")

@@ -86,3 +86,21 @@ func TestGetConfigPaths(t *testing.T) {
 	test.IsEqualString(t, configFile, "test2")
 	test.IsEqualString(t, awsConfig, "test/cloudconfig.yml")
 }
+
+func TestAdminUrl(t *testing.T) {
+	t.Setenv("GOKAPI_ADMIN_URL", "")
+	env := New()
+	test.IsEqualString(t, env.AdminUrl, "")
+
+	t.Setenv("GOKAPI_ADMIN_URL", "https://admin.example.com")
+	env = New()
+	test.IsEqualString(t, env.AdminUrl, "https://admin.example.com/")
+
+	t.Setenv("GOKAPI_ADMIN_URL", "https://admin.example.com/")
+	env = New()
+	test.IsEqualString(t, env.AdminUrl, "https://admin.example.com/")
+
+	t.Setenv("GOKAPI_ADMIN_URL", "  https://admin.example.com  ")
+	env = New()
+	test.IsEqualString(t, env.AdminUrl, "https://admin.example.com/")
+}

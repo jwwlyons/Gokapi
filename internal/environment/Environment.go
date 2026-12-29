@@ -6,6 +6,7 @@ import (
 	"path"
 	"reflect"
 	"strconv"
+	"strings"
 
 	envParser "github.com/caarlos0/env/v6"
 	"github.com/forceu/gokapi/internal/environment/deprecation"
@@ -22,6 +23,8 @@ const MinLengthId = 5
 
 // Environment is a struct containing available env variables
 type Environment struct {
+	// Sets the base URL for presigned admin downloads. Defaults to ServerUrl if unset
+	AdminUrl string `env:"ADMIN_URL"`
 	// Sets the directory for the config file
 	ConfigDir string `env:"CONFIG_DIR" envDefault:"config"`
 	// Sets the name of the config file
@@ -221,6 +224,10 @@ func parseFlags(result Environment) Environment {
 		result.DataDir = flags.DataDir
 	}
 
+	result.AdminUrl = strings.TrimSpace(result.AdminUrl)
+	if result.AdminUrl != "" && !strings.HasSuffix(result.AdminUrl, "/") {
+		result.AdminUrl += "/"
+	}
 	result.ConfigDir = path.Clean(result.ConfigDir)
 	result.DataDir = path.Clean(result.DataDir)
 	result.ConfigPath = result.ConfigDir + "/" + result.ConfigFile
